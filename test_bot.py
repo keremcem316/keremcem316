@@ -47,7 +47,7 @@ class Kurallar(unittest.TestCase):
 
     def test_turkce(self):
         for m in ["FİYATI NEDİR", "fiyat?", "Kaç TL", "KAÇ PARA", "ÇOK GÜZEL", "TEŞEKKÜRLER", "bayildim", "sa"]:
-            self.assertIn("ali", self.sonuc(m), m)
+            self.assertGreater(len(self.sonuc(m)), 5, m)
 
     def test_kuralsiz_yoruma_emoji(self):
         for m in ["", "yarın hava nasıl", "saat kaçta", "🔥"]:
@@ -58,6 +58,14 @@ class Kurallar(unittest.TestCase):
     def test_metnin_sonuna_emoji(self):
         self.assertTrue(self.sonuc("Harika").endswith(" 🌸"))
         self.assertTrue(self.sonuc("Harika bir video olmuş, her bölümü merakla bekliyorum").endswith(" 👍"))
+
+    def test_cevap_15_dakikada_degisir(self):
+        kural = next(k for k in AYAR["kurallar"] if "harika" in k["kelimeler"])
+        n = len(kural["yanitlar"])
+        cevap = [bot.karar(yorum(metin="Harika"), AYAR, simdi=i * 900) for i in range(n + 1)]
+        self.assertEqual(len(set(cevap)), n)
+        self.assertEqual(cevap[0], cevap[n])
+        self.assertEqual(cevap[0], bot.karar(yorum("2", "Harika"), AYAR, simdi=899))
 
     def test_sikayet_once_gelir(self):
         self.assertIsNone(self.sonuc("Harika! Ürün hâlâ gelmedi, fiyatı da yüksek"))

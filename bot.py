@@ -158,7 +158,7 @@ def gecer(kelime, metin):
     return re.search(kalip + (r"\b" if tam else ""), sade(metin)) is not None
 
 
-def karar(yorum, ayar):
+def karar(yorum, ayar, simdi=None):
     """Yanıt metnini döner; yorum size bırakılacaksa None."""
     if any(gecer(k, yorum.metin) for k in ayar["insana_birak"]):
         return None
@@ -167,7 +167,9 @@ def karar(yorum, ayar):
     for kural in ayar["kurallar"]:
         if any(gecer(k, yorum.metin) for k in kural["kelimeler"]):
             secenek = kural["yanitlar"]
-            sira = sum(yorum.id.encode()) % len(secenek)
+            # Her zaman diliminde sıradaki cevaba geçer, liste bitince başa döner.
+            dilim = (time.time() if simdi is None else simdi) // (ayar["cevap_degistirme_dakika"] * 60)
+            sira = int(dilim) % len(secenek)
             return secenek[sira].replace("{yazar}", yorum.yazar.lstrip("@")) + " " + emoji
     return emoji
 

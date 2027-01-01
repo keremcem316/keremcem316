@@ -17,6 +17,7 @@ python3 bot.py --gonder --surekli 10        # her 10 dakikada bir
 
 - `insana_birak` kelimelerini içeren yorumları (şikayet, iade vb.) beğenmez ve yanıtlamaz, size gösterir.
 - Diğer yorumları önce beğenir, sonra yanıtlar. YouTube API'si yorum beğenmeye izin vermediği için orada yalnızca yanıt verir.
+- Bir kuralın `yanitlar` listesinde her 15 dakikada bir sıradaki cevaba geçer (`cevap_degistirme_dakika`).
 - Yanıtın sonuna uzun yorumlarda 👍, kısa yorumlarda 🌸 koyar (sınır: `uzun_yorum_karakter`). Hiçbir kurala uymayan yoruma yalnızca emoji yazar.
 - Kendi yorumlarınızı, zaten yanıtladıklarınızı ve 24 saatten eski yorumları atlar.
 - Her turda platform başına en fazla 20 yanıt verir.
