@@ -24,8 +24,8 @@ python3 bot.py --gonder --surekli 10        # her 10 dakikada bir
 
 ## Gereken izinler
 
-- **Instagram:** `instagram_basic`, `instagram_manage_comments`, `pages_read_engagement`
-- **Facebook:** `pages_read_engagement`, `pages_read_user_content`, `pages_manage_engagement`
+- **Instagram:** `pages_show_list`, `instagram_basic`, `instagram_manage_comments`, `pages_read_engagement`
+- **Facebook:** `pages_show_list`, `pages_read_engagement`, `pages_read_user_content`, `pages_manage_engagement`
 - **YouTube:** YouTube Data API v3 ve `youtube.force-ssl` kapsamı
 
 ## Test
