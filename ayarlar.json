@@ -1,0 +1,20 @@
+{
+  "azami_yas_saat": 24,
+  "tur_basina_azami": 20,
+  "yanit_arasi_saniye": 15,
+  "insana_birak": ["şikayet", "iade", "dolandır", "rezalet", "berbat", "kötü", "avukat", "mahkeme", "bozuk", "gelmedi"],
+  "kurallar": [
+    {
+      "kelimeler": ["fiyat", "ne kadar", "kaç para", "kaç tl"],
+      "yanitlar": ["Merhaba {yazar}, ilginiz için teşekkürler! Fiyat bilgisi için bize mesaj atabilirsiniz."]
+    },
+    {
+      "kelimeler": ["teşekkür", "sağol", "harika", "süper", "çok güzel", "bayıldım"],
+      "yanitlar": ["Çok teşekkür ederiz {yazar}! 🙏", "Güzel yorumunuz için teşekkürler {yazar}! 😊"]
+    },
+    {
+      "kelimeler": ["merhaba", "selam", "sa="],
+      "yanitlar": ["Merhaba {yazar}, hoş geldiniz! 👋"]
+    }
+  ]
+}
