@@ -6,10 +6,11 @@ Ek paket gerekmez, yalnızca Python 3.11 veya üstü yeterlidir.
 ## Nasıl davranır?
 
 1. Yorumu beğenir (Instagram ve Facebook; YouTube API'si buna izin vermez).
-2. Yoruma uyan hazır cevabı yazar. Cevap her yorumda değişir, liste bitince başa döner.
+2. Yorum sahibini etiketler (`@kullaniciadi`; Facebook'ta kapalıdır) ve yoruma uyan hazır cevabı yazar. Cevap her yorumda değişir, liste bitince başa döner.
 3. 18:00-20:45 arasında yazılmış (Türkiye saati), 60 karakterden kısa yorumlara
    "Takipte kalın" gibi bir cümle ekler. İş birliği ve "yeni video ne zaman" cevaplarına eklemez.
-4. Sonuna 40 karakterden kısa yorumlarda 🌸, daha uzunlarda 👍 koyar.
+4. Sonuna 40 karakterden kısa yorumlarda çiçek (🌸 🌷 🌹), daha uzunlarda el işareti (👍 👏 🙌) koyar.
+   Emoji de her yorumda değişir.
    Hazır cevabı olmayan yoruma yalnızca emoji (ve uygunsa 3. maddedeki cümle) gider.
 
 Şikayet, eleştiri ve "bot musun" gibi yorumları beğenmez, yanıtlamaz; size gösterir.
@@ -71,9 +72,10 @@ Boş bıraktığınız platform atlanır. `.env` dosyasını kimseyle paylaşmay
 | Ayar | Anlamı |
 |---|---|
 | `insana_birak` | Bu kelimeler geçerse robot karışmaz |
-| `kurallar` | Kelimeler ve hazır cevaplar; `{yazar}` yerine yorumu yazanın adı gelir |
+| `kurallar` | Kelimeler ve hazır cevaplar |
 | `ek_cumleler`, `ek_cumle_saatleri`, `ek_cumle_karakter` | "Takipte kalın" cümleleri, saatleri, uzunluk sınırı |
-| `uzun_yorum_karakter`, `uzun_emoji`, `kisa_emoji` | Emoji sınırı ve emojiler |
+| `etiketle` | Yorum sahibi hangi platformda etiketlensin. Facebook için Meta uygulamanızda **Page Mentioning** özelliği gerekir |
+| `uzun_yorum_karakter`, `uzun_emojiler`, `kisa_emojiler` | Emoji sınırı ve emojiler |
 | `azami_yas_saat`, `tur_basina_azami`, `yanit_arasi_saniye` | Yaş sınırı, tur başına yanıt, yanıtlar arası bekleme |
 
 Kelimeler baştan eşleşir: `fiyat`, "fiyatı" yazımını da bulur. Tam kelime için sonuna `=` koyun: `sa=`.

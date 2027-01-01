@@ -12,6 +12,7 @@ from unittest import mock
 import bot
 
 AYAR = json.loads((bot.KLASOR / "ayarlar.json").read_text(encoding="utf-8"))
+AYAR["etiketle"]["sahte"] = True
 SIMDI = datetime.now(timezone.utc)
 
 
@@ -69,9 +70,18 @@ class Kurallar(unittest.TestCase):
             self.assertGreater(n, 1)
             sira = bot.Sira()
             m = kural["kelimeler"][0].rstrip("=") + " " + "x" * 60  # ek cümle almaz
-            cevap = [bot.karar(yorum(metin=m), AYAR, sira) for _ in range(n + 1)]
+            cevap = [bot.karar(yorum(metin=m), AYAR, sira).rsplit(" ", 1)[0] for _ in range(n + 1)]
             self.assertEqual(len(set(cevap)), n)
             self.assertEqual(cevap[0], cevap[n])
+
+    def test_emoji_her_yorumda_degisir(self):
+        for metin, liste in (("a", AYAR["kisa_emojiler"]), ("x" * 60, AYAR["uzun_emojiler"])):
+            sira = bot.Sira()
+            self.assertEqual([bot.karar(yorum(metin=metin), AYAR, sira)[-1] for _ in liste], liste)
+
+    def test_etiket(self):
+        y = yorum(metin="x" * 60, etiket="@ali")
+        self.assertEqual(bot.karar(y, AYAR, bot.Sira()), "@ali 👍")
 
     def test_ek_cumle_saati(self):
         def k(saat, dakika, metin="a"):  # Türkiye saati
@@ -134,6 +144,13 @@ class Tur(unittest.TestCase):
         self.tur(Sahte(yorum("3", uzun)))
         self.assertEqual(len(set(metinler())), 3)
         self.assertTrue(metinler()[0].startswith("Güzel yorumlarınız"))
+
+    def test_etiket_kapatilabilir(self):
+        for acik in (True, False):
+            self.db.execute("DELETE FROM yorum")
+            self.tur(Sahte(yorum(etiket="@ali")), ayar={**AYAR, "etiketle": {"sahte": acik}})
+            yanit, = self.db.execute("SELECT yanit FROM yorum").fetchone()
+            self.assertEqual(yanit.startswith("@ali "), acik)
 
     def test_atlar(self):
         p = Sahte(yorum("1", kendi=True), yorum("2", yanitli=True),
@@ -229,6 +246,7 @@ class Platformlar(unittest.TestCase):
                 "paging": {"cursors": {"after": "X"}, "next": "https://x"}}),
             ("/9?", {"username": "ben"})])
         self.assertEqual([(y.id, y.yanitli) for y in s], [("c1", False), ("c2", True), ("c3", False)])
+        self.assertEqual(s[0].etiket, "@ali")
         b = self.istekler[-2]
         self.assertEqual((b.get_method(), b.data), ("POST", b"comment_id=c1"))
         self.assertEqual((r.get_method(), r.data), ("POST", b"message=Merhaba+%26+ho%C5%9F"))
@@ -244,6 +262,7 @@ class Platformlar(unittest.TestCase):
             ("/c1/comments", {"id": "r"})])
         self.assertEqual(self.istekler[-2].get_method(), "POST")
         self.assertEqual([y.kendi for y in s], [False, True])
+        self.assertEqual([y.etiket for y in s], ["", "@[9]"])
         self.assertEqual(r.get_method(), "POST")
 
     def test_youtube(self):
@@ -258,6 +277,7 @@ class Platformlar(unittest.TestCase):
                  "replies": {"comments": [{"snippet": sn("UC")}]}}]}),
             ("/comments?", {"id": "r"})])
         self.assertEqual([y.yanitli for y in s], [False, True])
+        self.assertEqual(s[0].etiket, "@ali")
         self.assertEqual(json.loads(r.data)["snippet"]["parentId"], "c1")
 
 

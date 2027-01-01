@@ -2,9 +2,10 @@
   "azami_yas_saat": 24,
   "tur_basina_azami": 20,
   "yanit_arasi_saniye": 15,
+  "etiketle": {"instagram": true, "facebook": false, "youtube": true},
   "uzun_yorum_karakter": 40,
-  "uzun_emoji": "👍",
-  "kisa_emoji": "🌸",
+  "uzun_emojiler": ["👍", "👏", "🙌", "💪"],
+  "kisa_emojiler": ["🌸", "🌷", "🌹", "🌺", "🌻", "💐"],
   "ek_cumle_karakter": 60,
   "ek_cumle_saatleri": ["18:00", "20:45"],
   "utc_farki_saat": 3,
@@ -20,55 +21,55 @@
       "kelimeler": ["iş birliği", "işbirliği", "sponsorluk", "reklam ver", "fiyat", "ne kadar", "kaç para", "kaç tl"],
       "ek_cumle": false,
       "yanitlar": [
-        "Merhaba {yazar}, ilginiz için teşekkürler! Ayrıntılar için bana mesaj atabilirsiniz.",
-        "İlginize teşekkür ederim {yazar}, mesaj atarsanız konuşalım",
-        "Merhaba, bu konuda bana mesajdan ulaşabilirsiniz {yazar}"
+        "Merhaba, ilginiz için teşekkürler! Ayrıntılar için bana mesaj atabilirsiniz.",
+        "İlginize teşekkür ederim, mesaj atarsanız konuşalım",
+        "Merhaba, bu konuda bana mesajdan ulaşabilirsiniz"
       ]
     },
     {
       "kelimeler": ["yeni video ne zaman", "yeni bölüm ne zaman", "devamı ne zaman", "devamı gelecek mi"],
       "ek_cumle": false,
       "yanitlar": [
-        "Merak ettiğiniz için teşekkürler {yazar}! Kaçırmamak için bildirimleri açabilirsiniz",
-        "İlginiz beni mutlu etti {yazar}, bildirimleri açarsanız ilk siz görürsünüz",
-        "Merakla beklemeniz çok güzel, teşekkür ederim {yazar}"
+        "Merak ettiğiniz için teşekkürler! Kaçırmamak için bildirimleri açabilirsiniz",
+        "İlginiz beni mutlu etti, bildirimleri açarsanız ilk siz görürsünüz",
+        "Merakla beklemeniz çok güzel, teşekkür ederim"
       ]
     },
     {
       "kelimeler": ["abone oldum", "takip ettim", "takipteyim"],
       "yanitlar": [
-        "Aramıza hoş geldiniz {yazar}!",
-        "Desteğiniz için çok teşekkürler {yazar}!",
-        "Hoş geldiniz, iyi ki katıldınız {yazar}"
+        "Aramıza hoş geldiniz!",
+        "Desteğiniz için çok teşekkürler!",
+        "Hoş geldiniz, iyi ki katıldınız"
       ]
     },
     {
       "kelimeler": ["başarılar", "tebrik", "iyi yıllar", "mutlu yıllar", "kutlu olsun", "hayırlı olsun", "allah razı olsun", "iyi bayramlar"],
       "yanitlar": [
         "İyi dilekleriniz için sağolun",
-        "Güzel dilekleriniz için teşekkür ederim {yazar}",
+        "Güzel dilekleriniz için teşekkür ederim",
         "Çok teşekkür ederim, sağolun",
-        "Çok incesiniz, teşekkürler {yazar}"
+        "Çok incesiniz, teşekkürler"
       ]
     },
     {
       "kelimeler": ["teşekkür", "sağol", "harika", "süper", "çok güzel", "bayıldım", "emeğine sağlık", "ellerine sağlık"],
       "yanitlar": [
         "Güzel yorumlarınız için teşekkür ederim",
-        "Teşekkür ederim {yazar}",
+        "Teşekkür ederim",
         "Çok sağolun, beğenmenize sevindim",
         "Desteğiniz için teşekkürler",
         "Çok naziksiniz, teşekkür ederim",
-        "Vakit ayırıp yazdığınız için sağolun {yazar}"
+        "Vakit ayırıp yazdığınız için sağolun"
       ]
     },
     {
       "kelimeler": ["merhaba", "selam", "sa="],
       "yanitlar": [
-        "Merhaba {yazar}, hoş geldiniz!",
-        "Selamlar {yazar}",
+        "Merhaba, hoş geldiniz!",
+        "Selamlar",
         "Merhabalar, hoş geldiniz",
-        "Selam {yazar}, nasılsınız?"
+        "Selam, nasılsınız?"
       ]
     }
   ]

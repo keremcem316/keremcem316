@@ -31,6 +31,7 @@ class Yorum:
     tarih: datetime
     kendi: bool = False
     yanitli: bool = False
+    etiket: str = ""
 
 
 def istek(url, *, token=None, params=None, form=None, govde=None):
@@ -87,7 +88,8 @@ class Instagram(Meta):
                 yanitlar = y.get("replies", {}).get("data", [])
                 yield Yorum(y["id"], y.get("text", ""), y.get("username", "?"),
                             tarih_oku(y["timestamp"]), y.get("username") == ben,
-                            any(r.get("username") == ben for r in yanitlar))
+                            any(r.get("username") == ben for r in yanitlar),
+                            f"@{y['username']}" if y.get("username") else "")
 
     def begen(self, yorum_id):
         istek(f"{self.kok}/{self.hesap}/likes", token=self.token, form={"comment_id": yorum_id})
@@ -108,7 +110,8 @@ class Facebook(Meta):
                 yanitlar = y.get("comments", {}).get("data", [])
                 yield Yorum(y["id"], y.get("message", ""), yazar.get("name", "?"),
                             tarih_oku(y["created_time"]), yazar.get("id") == self.hesap,
-                            any(r.get("from", {}).get("id") == self.hesap for r in yanitlar))
+                            any(r.get("from", {}).get("id") == self.hesap for r in yanitlar),
+                            f"@[{yazar['id']}]" if yazar.get("id") else "")
 
     def begen(self, yorum_id):
         istek(f"{self.kok}/{yorum_id}/likes", token=self.token, form={})
@@ -137,9 +140,11 @@ class YouTube:
             ust = t["snippet"]["topLevelComment"]
             s = ust["snippet"]
             yanitlar = t.get("replies", {}).get("comments", [])
-            yield Yorum(ust["id"], s.get("textDisplay", ""), s.get("authorDisplayName", "?"),
+            ad = s.get("authorDisplayName", "?")
+            yield Yorum(ust["id"], s.get("textDisplay", ""), ad,
                         tarih_oku(s["publishedAt"]), self.benim(s),
-                        any(self.benim(r["snippet"]) for r in yanitlar))
+                        any(self.benim(r["snippet"]) for r in yanitlar),
+                        ad if ad.startswith("@") else "")
 
     def benim(self, s):
         return s.get("authorChannelId", {}).get("value") == self.kanal
@@ -199,8 +204,11 @@ def karar(yorum, ayar, sira):
         if parcalar and parcalar[0][-1] not in ".!?":
             parcalar[0] += "."
         parcalar.append(sira.sec(ayar["ek_cumleler"]))
-    parcalar.append(ayar["uzun_emoji"] if uzunluk >= ayar["uzun_yorum_karakter"] else ayar["kisa_emoji"])
-    return " ".join(parcalar).replace("{yazar}", yorum.yazar.lstrip("@"))
+    parcalar.append(sira.sec(
+        ayar["uzun_emojiler"] if uzunluk >= ayar["uzun_yorum_karakter"] else ayar["kisa_emojiler"]))
+    if yorum.etiket:
+        parcalar.insert(0, yorum.etiket)
+    return " ".join(parcalar)
 
 
 def db_ac(yol):
@@ -231,6 +239,8 @@ def tur(platform, ayar, db, gonder, bekle=time.sleep):
                           (platform.ad, y.id)).fetchone()
         if eski and not (eski[0] == "hata" and eski[1] < AZAMI_DENEME):
             continue
+        if not ayar["etiketle"][platform.ad]:
+            y.etiket = ""
         metin = karar(y, ayar, sira)
         if metin is None:
             print(f"[{platform.ad}] SİZE BIRAKILDI  {y.yazar}: {y.metin!r}")
@@ -307,7 +317,7 @@ def main():
         p.error("--surekli en az 1 olmalı")
     ayar = json.loads((KLASOR / "ayarlar.json").read_text(encoding="utf-8-sig"))
     if a.dene:
-        print(karar(Yorum("1", a.dene, "deneme", datetime.now(timezone.utc)), ayar, Sira()) or "Size bırakılır")
+        print(karar(Yorum("1", a.dene, "", datetime.now(timezone.utc), etiket="@deneme"), ayar, Sira()) or "Size bırakılır")
         return 0
     env_yukle(KLASOR / ".env")
     liste = list(platformlar())
