@@ -2,6 +2,9 @@
   "azami_yas_saat": 24,
   "tur_basina_azami": 20,
   "yanit_arasi_saniye": 15,
+  "uzun_yorum_karakter": 40,
+  "uzun_emoji": "👍",
+  "kisa_emoji": "🌸",
   "insana_birak": ["şikayet", "iade", "dolandır", "rezalet", "berbat", "kötü", "avukat", "mahkeme", "bozuk", "gelmedi", "telif", "çalıntı", "intihar"],
   "kurallar": [
     {
@@ -10,19 +13,19 @@
     },
     {
       "kelimeler": ["yeni video ne zaman", "yeni bölüm ne zaman", "devamı ne zaman", "devamı gelecek mi"],
-      "yanitlar": ["Merak ettiğin için teşekkürler {yazar}! Yenilikleri kaçırmamak için takipte kal 😊"]
+      "yanitlar": ["Merak ettiğin için teşekkürler {yazar}! Yenilikleri kaçırmamak için takipte kal"]
     },
     {
       "kelimeler": ["abone oldum", "takip ettim", "takipteyim"],
-      "yanitlar": ["Aramıza hoş geldin {yazar}! 🎉", "Desteğin için çok teşekkürler {yazar}! 🙏"]
+      "yanitlar": ["Aramıza hoş geldin {yazar}!", "Desteğin için çok teşekkürler {yazar}!"]
     },
     {
       "kelimeler": ["teşekkür", "sağol", "harika", "süper", "çok güzel", "bayıldım", "emeğine sağlık", "ellerine sağlık"],
-      "yanitlar": ["Çok teşekkür ederim {yazar}! 🙏", "Güzel yorumun için teşekkürler {yazar}! 😊"]
+      "yanitlar": ["Çok teşekkür ederim {yazar}!", "Güzel yorumun için teşekkürler {yazar}!"]
     },
     {
       "kelimeler": ["merhaba", "selam", "sa="],
-      "yanitlar": ["Merhaba {yazar}, hoş geldin! 👋"]
+      "yanitlar": ["Merhaba {yazar}, hoş geldin!"]
     }
   ]
 }

@@ -1,4 +1,4 @@
-"""Instagram, Facebook Sayfası ve YouTube yorumlarını resmi API'lerle yanıtlar.
+"""Instagram, Facebook Sayfası ve YouTube yorumlarını resmi API'lerle beğenir ve yanıtlar.
 
 Varsayılan mod denemedir: hiçbir şey paylaşmaz, ne yazacağını gösterir.
 Gerçekten yanıtlamak için: python3 bot.py --gonder
@@ -85,6 +85,9 @@ class Instagram(Meta):
                             tarih_oku(y["timestamp"]), y.get("username") == ben,
                             any(r.get("username") == ben for r in yanitlar))
 
+    def begen(self, yorum_id):
+        istek(f"{self.kok}/{self.hesap}/likes", token=self.token, form={"comment_id": yorum_id})
+
     def yanitla(self, yorum_id, metin):
         istek(f"{self.kok}/{yorum_id}/replies", token=self.token, form={"message": metin})
 
@@ -103,6 +106,9 @@ class Facebook(Meta):
                             tarih_oku(y["created_time"]), yazar.get("id") == self.hesap,
                             any(r.get("from", {}).get("id") == self.hesap for r in yanitlar))
 
+    def begen(self, yorum_id):
+        istek(f"{self.kok}/{yorum_id}/likes", token=self.token, form={})
+
     def yanitla(self, yorum_id, metin):
         istek(f"{self.kok}/{yorum_id}/comments", token=self.token, form={"message": metin})
 
@@ -110,6 +116,7 @@ class Facebook(Meta):
 class YouTube:
     ad = "youtube"
     kok = "https://www.googleapis.com/youtube/v3"
+    begen = None  # YouTube API'sinde yorum beğenme yok.
 
     def __init__(self, kanal, istemci, sifre, yenileme):
         self.kanal = kanal
@@ -152,15 +159,17 @@ def gecer(kelime, metin):
 
 
 def karar(yorum, ayar):
-    """('insan', None), ('yanit', metin) veya ('yok', None) döner."""
+    """Yanıt metnini döner; yorum size bırakılacaksa None."""
     if any(gecer(k, yorum.metin) for k in ayar["insana_birak"]):
-        return "insan", None
+        return None
+    uzun = len(yorum.metin.strip()) >= ayar["uzun_yorum_karakter"]
+    emoji = ayar["uzun_emoji"] if uzun else ayar["kisa_emoji"]
     for kural in ayar["kurallar"]:
         if any(gecer(k, yorum.metin) for k in kural["kelimeler"]):
             secenek = kural["yanitlar"]
             sira = sum(yorum.id.encode()) % len(secenek)
-            return "yanit", secenek[sira].replace("{yazar}", yorum.yazar.lstrip("@"))
-    return "yok", None
+            return secenek[sira].replace("{yazar}", yorum.yazar.lstrip("@")) + " " + emoji
+    return emoji
 
 
 def db_ac(yol):
@@ -189,23 +198,27 @@ def tur(platform, ayar, db, gonder, bekle=time.sleep):
                           (platform.ad, y.id)).fetchone()
         if eski and not (eski[0] == "hata" and eski[1] < AZAMI_DENEME):
             continue
-        sonuc, metin = karar(y, ayar)
-        if sonuc == "yok":
-            continue
-        if sonuc == "insan":
+        metin = karar(y, ayar)
+        if metin is None:
             print(f"[{platform.ad}] SİZE BIRAKILDI  {y.yazar}: {y.metin!r}")
             if gonder:
                 kaydet(db, platform.ad, y, "insan", 0)
             continue
         if sayi >= ayar["tur_basina_azami"]:
             break
-        print(f"[{platform.ad}] {'YANIT' if gonder else 'DENEME'}  {y.yazar}: {y.metin!r} -> {metin!r}")
+        print(f"[{platform.ad}] {'YANIT' if gonder else 'DENEME'}{' + BEĞENİ' if platform.begen else ''}  {y.yazar}: {y.metin!r} -> {metin!r}")
         sayi += 1
         if not gonder:
             continue
         deneme = (eski[1] if eski else 0) + 1
         # Önce kaydedilir: yarıda kesilirse aynı kişiye iki kez yazılmaz.
         kaydet(db, platform.ad, y, "gonderiliyor", deneme, metin)
+        if platform.begen:
+            try:
+                platform.begen(y.id)
+            except (OSError, ValueError) as e:  # Beğeni olmasa da yanıt verilir.
+                ayrinti = hata_metni(e) if isinstance(e, urllib.error.HTTPError) else e
+                print(f"[{platform.ad}] beğenilemedi: {ayrinti}", file=sys.stderr)
         try:
             platform.yanitla(y.id, metin)
         except urllib.error.HTTPError as e:
@@ -258,8 +271,7 @@ def main():
         p.error("--surekli en az 1 olmalı")
     ayar = json.loads((KLASOR / "ayarlar.json").read_text(encoding="utf-8"))
     if a.dene:
-        sonuc, metin = karar(Yorum("1", a.dene, "deneme", datetime.now(timezone.utc)), ayar)
-        print({"insan": "Size bırakılır", "yok": "Yanıtlanmaz"}.get(sonuc, metin))
+        print(karar(Yorum("1", a.dene, "deneme", datetime.now(timezone.utc)), ayar) or "Size bırakılır")
         return 0
     env_yukle(KLASOR / ".env")
     liste = list(platformlar())

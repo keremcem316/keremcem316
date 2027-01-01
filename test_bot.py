@@ -20,11 +20,18 @@ class Sahte:
 
     def __init__(self, *yorumlar, hata=None):
         self.liste, self.hata, self.giden = yorumlar, hata, []
+        self.olaylar, self.begeni_hatasi = [], None
 
     def yorumlar(self):
         return iter(self.liste)
 
+    def begen(self, id):
+        self.olaylar.append("begen")
+        if self.begeni_hatasi:
+            raise self.begeni_hatasi
+
     def yanitla(self, id, metin):
+        self.olaylar.append("yanit")
         self.giden.append(id)
         if self.hata:
             raise self.hata
@@ -36,19 +43,25 @@ def http(kod):
 
 class Kurallar(unittest.TestCase):
     def sonuc(self, metin):
-        return bot.karar(yorum(metin=metin), AYAR)[0]
+        return bot.karar(yorum(metin=metin), AYAR)
 
     def test_turkce(self):
         for m in ["FİYATI NEDİR", "fiyat?", "Kaç TL", "KAÇ PARA", "ÇOK GÜZEL", "TEŞEKKÜRLER", "bayildim", "sa"]:
-            self.assertEqual(self.sonuc(m), "yanit", m)
+            self.assertIn("ali", self.sonuc(m), m)
 
-    def test_yok(self):
+    def test_kuralsiz_yoruma_emoji(self):
         for m in ["", "yarın hava nasıl", "saat kaçta", "🔥"]:
-            self.assertEqual(self.sonuc(m), "yok", m)
+            self.assertEqual(self.sonuc(m), "🌸", m)
+        self.assertEqual(self.sonuc("x" * 39), "🌸")
+        self.assertEqual(self.sonuc("x" * 40), "👍")
+
+    def test_metnin_sonuna_emoji(self):
+        self.assertTrue(self.sonuc("Harika").endswith(" 🌸"))
+        self.assertTrue(self.sonuc("Harika bir video olmuş, her bölümü merakla bekliyorum").endswith(" 👍"))
 
     def test_sikayet_once_gelir(self):
-        self.assertEqual(self.sonuc("Harika! Ürün hâlâ gelmedi, fiyatı da yüksek"), "insan")
-        self.assertEqual(self.sonuc("ŞİKAYETÇİYİM"), "insan")
+        self.assertIsNone(self.sonuc("Harika! Ürün hâlâ gelmedi, fiyatı da yüksek"))
+        self.assertIsNone(self.sonuc("ŞİKAYETÇİYİM"))
 
 
 class Tur(unittest.TestCase):
@@ -66,7 +79,7 @@ class Tur(unittest.TestCase):
     def test_deneme_gondermez(self):
         p = Sahte(yorum())
         self.assertEqual(self.tur(p, gonder=False), 1)
-        self.assertEqual(p.giden, [])
+        self.assertEqual(p.olaylar, [])
         self.tur(p)
         self.assertEqual(p.giden, ["1"])
 
@@ -79,7 +92,26 @@ class Tur(unittest.TestCase):
         p = Sahte(yorum("1", kendi=True), yorum("2", yanitli=True),
                   yorum("3", tarih=SIMDI - timedelta(days=3)), yorum("4", "berbat fiyat"))
         self.tur(p)
-        self.assertEqual(p.giden, [])
+        self.assertEqual(p.olaylar, [])
+
+    def test_once_begenir(self):
+        p = Sahte(yorum())
+        self.tur(p)
+        self.assertEqual(p.olaylar, ["begen", "yanit"])
+
+    def test_begeni_hatasi_yaniti_engellemez(self):
+        for hata in (http(403), TimeoutError()):
+            self.db.execute("DELETE FROM yorum")
+            p = Sahte(yorum())
+            p.begeni_hatasi = hata
+            self.tur(p)
+            self.assertEqual(p.giden, ["1"])
+
+    def test_begenisiz_platform(self):
+        p = Sahte(yorum())
+        p.begen = None
+        self.tur(p)
+        self.assertEqual(p.olaylar, ["yanit"])
 
     def test_sinir(self):
         p = Sahte(*[yorum(str(i)) for i in range(5)])
@@ -116,6 +148,8 @@ class Platformlar(unittest.TestCase):
 
         with mock.patch("urllib.request.urlopen", ac):
             sonuc = list(platform.yorumlar())
+            if platform.begen:
+                platform.begen("c1")
             platform.yanitla("c1", "Merhaba & hoş")
         for r in self.istekler:
             self.assertNotIn("GIZLI", r.full_url)
@@ -126,6 +160,7 @@ class Platformlar(unittest.TestCase):
         s, r = self.calistir(bot.Instagram("9", "GIZLI"), [
             ("/9/media", {"data": [{"id": "m1"}]}),
             ("/c1/replies", {"id": "r"}),
+            ("/9/likes", {"success": True}),
             ("after=X", {"data": [{"id": "c3", "text": "b", "username": "can", "timestamp": z}]}),
             ("/m1/comments", {"data": [
                 {"id": "c1", "text": "a", "username": "ali", "timestamp": z},
@@ -134,6 +169,8 @@ class Platformlar(unittest.TestCase):
                 "paging": {"cursors": {"after": "X"}, "next": "https://x"}}),
             ("/9?", {"username": "ben"})])
         self.assertEqual([(y.id, y.yanitli) for y in s], [("c1", False), ("c2", True), ("c3", False)])
+        b = self.istekler[-2]
+        self.assertEqual((b.get_method(), b.data), ("POST", b"comment_id=c1"))
         self.assertEqual((r.get_method(), r.data), ("POST", b"message=Merhaba+%26+ho%C5%9F"))
 
     def test_facebook(self):
@@ -143,7 +180,9 @@ class Platformlar(unittest.TestCase):
                 {"id": "c1", "message": "a", "created_time": "2027-01-01T10:00:00+0000"},
                 {"id": "c2", "message": "a", "from": {"id": "9", "name": "Sayfa"},
                  "created_time": "2027-01-01T10:00:00+0000"}]}),
+            ("/c1/likes", {"success": True}),
             ("/c1/comments", {"id": "r"})])
+        self.assertEqual(self.istekler[-2].get_method(), "POST")
         self.assertEqual([y.kendi for y in s], [False, True])
         self.assertEqual(r.get_method(), "POST")
 
