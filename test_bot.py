@@ -61,11 +61,12 @@ class Kurallar(unittest.TestCase):
 
     def test_cevap_15_dakikada_degisir(self):
         kural = next(k for k in AYAR["kurallar"] if "harika" in k["kelimeler"])
+        uzun = "Harika " + "x" * 60  # ek cümle almaz
         n = len(kural["yanitlar"])
-        cevap = [bot.karar(yorum(metin="Harika"), AYAR, simdi=i * 900) for i in range(n + 1)]
+        cevap = [bot.karar(yorum(metin=uzun), AYAR, simdi=i * 900) for i in range(n + 1)]
         self.assertEqual(len(set(cevap)), n)
         self.assertEqual(cevap[0], cevap[n])
-        self.assertEqual(cevap[0], bot.karar(yorum("2", "Harika"), AYAR, simdi=899))
+        self.assertEqual(cevap[0], bot.karar(yorum("2", uzun), AYAR, simdi=899))
 
     def test_60_karakterin_altina_ek_cumle(self):
         def k(metin):
