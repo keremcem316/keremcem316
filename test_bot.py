@@ -1,4 +1,3 @@
-import http.client
 import io
 import json
 import os
@@ -6,6 +5,7 @@ import tempfile
 import unittest
 import urllib.error
 from datetime import datetime, timedelta, timezone
+from http.client import IncompleteRead
 from pathlib import Path
 from unittest import mock
 
@@ -171,7 +171,7 @@ class Tur(unittest.TestCase):
 
 class Altyapi(unittest.TestCase):
     def test_kopan_baglanti(self):
-        with mock.patch("urllib.request.urlopen", side_effect=http.client.IncompleteRead(b"")):
+        with mock.patch("urllib.request.urlopen", side_effect=IncompleteRead(b"")):
             self.assertRaises(OSError, bot.istek, "https://x")
 
     def test_not_defteri_env(self):
