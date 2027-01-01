@@ -47,7 +47,7 @@ def http(kod):
 
 class Kurallar(unittest.TestCase):
     def sonuc(self, metin):
-        return bot.karar(yorum(metin=metin), AYAR)
+        return bot.karar(yorum(metin=metin), AYAR, bot.Sira())
 
     def test_turkce(self):
         for m in ["FİYATI NEDİR", "fiyat?", "Kaç TL", "KAÇ PARA", "ÇOK GÜZEL", "TEŞEKKÜRLER", "bayildim", "sa"]:
@@ -63,19 +63,20 @@ class Kurallar(unittest.TestCase):
         self.assertTrue(self.sonuc("Harika").endswith(" 🌸"))
         self.assertTrue(self.sonuc("Harika bir video olmuş, her bölümü merakla bekliyorum").endswith(" 👍"))
 
-    def test_cevap_15_dakikada_degisir(self):
-        kural = next(k for k in AYAR["kurallar"] if "harika" in k["kelimeler"])
-        uzun = "Harika " + "x" * 60  # ek cümle almaz
-        n = len(kural["yanitlar"])
-        cevap = [bot.karar(yorum(metin=uzun), AYAR, simdi=i * 900) for i in range(n + 1)]
-        self.assertEqual(len(set(cevap)), n)
-        self.assertEqual(cevap[0], cevap[n])
-        self.assertEqual(cevap[0], bot.karar(yorum("2", uzun), AYAR, simdi=899))
+    def test_her_yorumda_degisir(self):
+        for kural in AYAR["kurallar"]:
+            n = len(kural["yanitlar"])
+            self.assertGreater(n, 1)
+            sira = bot.Sira()
+            m = kural["kelimeler"][0].rstrip("=") + " " + "x" * 60  # ek cümle almaz
+            cevap = [bot.karar(yorum(metin=m), AYAR, sira) for _ in range(n + 1)]
+            self.assertEqual(len(set(cevap)), n)
+            self.assertEqual(cevap[0], cevap[n])
 
     def test_ek_cumle_saati(self):
         def k(saat, dakika, metin="a"):  # Türkiye saati
             t = datetime(2027, 1, 1, saat - 3, dakika, 30, tzinfo=timezone.utc)
-            return bot.karar(yorum(metin=metin, tarih=t), AYAR, simdi=0)
+            return bot.karar(yorum(metin=metin, tarih=t), AYAR, bot.Sira())
         for s in [(18, 0), (19, 30), (20, 45)]:
             self.assertEqual(k(*s), "Takipte kalın 🌸", s)
         for s in [(10, 0), (17, 59), (20, 46), (23, 0)]:
@@ -86,7 +87,7 @@ class Kurallar(unittest.TestCase):
         aksam = datetime(2027, 1, 1, 16, 0, tzinfo=timezone.utc)  # Türkiye 19:00
 
         def k(metin):
-            return bot.karar(yorum(metin=metin, tarih=aksam), AYAR, simdi=0)
+            return bot.karar(yorum(metin=metin, tarih=aksam), AYAR, bot.Sira())
         self.assertEqual(k("x" * 59), "Takipte kalın 👍")
         self.assertEqual(k("x" * 60), "👍")
         self.assertEqual(k("Harika"), "Güzel yorumlarınız için teşekkür ederim. Takipte kalın 🌸")
@@ -123,6 +124,16 @@ class Tur(unittest.TestCase):
         p = Sahte(yorum())
         self.tur(p); self.tur(p)
         self.assertEqual(p.giden, ["1"])
+
+    def test_sira_turlar_arasi_surer(self):
+        def metinler():
+            return [m for (m,) in self.db.execute("SELECT yanit FROM yorum ORDER BY id")]
+        uzun = "Harika " + "x" * 60
+        self.tur(Sahte(yorum("1", uzun)), gonder=False)  # deneme sırayı ilerletmez
+        self.tur(Sahte(yorum("1", uzun), yorum("2", uzun)))
+        self.tur(Sahte(yorum("3", uzun)))
+        self.assertEqual(len(set(metinler())), 3)
+        self.assertTrue(metinler()[0].startswith("Güzel yorumlarınız"))
 
     def test_atlar(self):
         p = Sahte(yorum("1", kendi=True), yorum("2", yanitli=True),

@@ -2,7 +2,6 @@
   "azami_yas_saat": 24,
   "tur_basina_azami": 20,
   "yanit_arasi_saniye": 15,
-  "cevap_degistirme_dakika": 15,
   "uzun_yorum_karakter": 40,
   "uzun_emoji": "👍",
   "kisa_emoji": "🌸",
@@ -20,16 +19,28 @@
     {
       "kelimeler": ["iş birliği", "işbirliği", "sponsorluk", "reklam ver", "fiyat", "ne kadar", "kaç para", "kaç tl"],
       "ek_cumle": false,
-      "yanitlar": ["Merhaba {yazar}, ilginiz için teşekkürler! Ayrıntılar için bana mesaj atabilirsiniz."]
+      "yanitlar": [
+        "Merhaba {yazar}, ilginiz için teşekkürler! Ayrıntılar için bana mesaj atabilirsiniz.",
+        "İlginize teşekkür ederim {yazar}, mesaj atarsanız konuşalım",
+        "Merhaba, bu konuda bana mesajdan ulaşabilirsiniz {yazar}"
+      ]
     },
     {
       "kelimeler": ["yeni video ne zaman", "yeni bölüm ne zaman", "devamı ne zaman", "devamı gelecek mi"],
       "ek_cumle": false,
-      "yanitlar": ["Merak ettiğiniz için teşekkürler {yazar}! Kaçırmamak için bildirimleri açabilirsiniz"]
+      "yanitlar": [
+        "Merak ettiğiniz için teşekkürler {yazar}! Kaçırmamak için bildirimleri açabilirsiniz",
+        "İlginiz beni mutlu etti {yazar}, bildirimleri açarsanız ilk siz görürsünüz",
+        "Merakla beklemeniz çok güzel, teşekkür ederim {yazar}"
+      ]
     },
     {
       "kelimeler": ["abone oldum", "takip ettim", "takipteyim"],
-      "yanitlar": ["Aramıza hoş geldiniz {yazar}!", "Desteğiniz için çok teşekkürler {yazar}!"]
+      "yanitlar": [
+        "Aramıza hoş geldiniz {yazar}!",
+        "Desteğiniz için çok teşekkürler {yazar}!",
+        "Hoş geldiniz, iyi ki katıldınız {yazar}"
+      ]
     },
     {
       "kelimeler": ["başarılar", "tebrik", "iyi yıllar", "mutlu yıllar", "kutlu olsun", "hayırlı olsun", "allah razı olsun", "iyi bayramlar"],
@@ -53,7 +64,12 @@
     },
     {
       "kelimeler": ["merhaba", "selam", "sa="],
-      "yanitlar": ["Merhaba {yazar}, hoş geldiniz!"]
+      "yanitlar": [
+        "Merhaba {yazar}, hoş geldiniz!",
+        "Selamlar {yazar}",
+        "Merhabalar, hoş geldiniz",
+        "Selam {yazar}, nasılsınız?"
+      ]
     }
   ]
 }

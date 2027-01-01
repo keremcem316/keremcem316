@@ -169,23 +169,36 @@ def ek_saatinde(tarih, ayar):
     return bas <= yerel.strftime("%H:%M") <= son
 
 
-def karar(yorum, ayar, simdi=None):
+class Sira:
+    """Her listede sıradaki cevabı verir; liste bitince başa döner."""
+
+    def __init__(self, db=None):
+        self.n = dict(db.execute("SELECT liste, n FROM sira")) if db else {}
+
+    def sec(self, liste):
+        i = self.n.get(liste[0], 0)
+        self.n[liste[0]] = i + 1
+        return liste[i % len(liste)]
+
+    def sakla(self, db):
+        db.executemany("INSERT OR REPLACE INTO sira VALUES (?,?)", self.n.items())
+
+
+def karar(yorum, ayar, sira):
     """Yanıt metnini döner; yorum size bırakılacaksa None."""
     if any(gecer(k, yorum.metin) for k in ayar["insana_birak"]):
         return None
     uzunluk = len(yorum.metin.strip())
-    # Her zaman diliminde sıradaki cevaba geçer, liste bitince başa döner.
-    dilim = int((time.time() if simdi is None else simdi) // (ayar["cevap_degistirme_dakika"] * 60))
     parcalar, ek_olur = [], True
     for kural in ayar["kurallar"]:
         if any(gecer(k, yorum.metin) for k in kural["kelimeler"]):
-            parcalar.append(kural["yanitlar"][dilim % len(kural["yanitlar"])])
+            parcalar.append(sira.sec(kural["yanitlar"]))
             ek_olur = kural.get("ek_cumle", True)
             break
     if ek_olur and uzunluk < ayar["ek_cumle_karakter"] and ek_saatinde(yorum.tarih, ayar):
         if parcalar and parcalar[0][-1] not in ".!?":
             parcalar[0] += "."
-        parcalar.append(ayar["ek_cumleler"][dilim % len(ayar["ek_cumleler"])])
+        parcalar.append(sira.sec(ayar["ek_cumleler"]))
     parcalar.append(ayar["uzun_emoji"] if uzunluk >= ayar["uzun_yorum_karakter"] else ayar["kisa_emoji"])
     return " ".join(parcalar).replace("{yazar}", yorum.yazar.lstrip("@"))
 
@@ -195,6 +208,7 @@ def db_ac(yol):
     db.execute("""CREATE TABLE IF NOT EXISTS yorum (platform TEXT, id TEXT, durum TEXT,
         deneme INTEGER DEFAULT 0, yazar TEXT, metin TEXT, yanit TEXT, zaman TEXT,
         PRIMARY KEY (platform, id))""")
+    db.execute("CREATE TABLE IF NOT EXISTS sira (liste TEXT PRIMARY KEY, n INTEGER)")
     return db
 
 
@@ -209,6 +223,7 @@ def tur(platform, ayar, db, gonder, bekle=time.sleep):
     """Bir platformdaki yeni yorumları işler, gönderilen (denemede: gösterilen) sayısını döner."""
     sinir = datetime.now(timezone.utc) - timedelta(hours=ayar["azami_yas_saat"])
     sayi = 0
+    sira = Sira(db)
     for y in platform.yorumlar():
         if y.kendi or y.yanitli or y.tarih < sinir:
             continue
@@ -216,7 +231,7 @@ def tur(platform, ayar, db, gonder, bekle=time.sleep):
                           (platform.ad, y.id)).fetchone()
         if eski and not (eski[0] == "hata" and eski[1] < AZAMI_DENEME):
             continue
-        metin = karar(y, ayar)
+        metin = karar(y, ayar, sira)
         if metin is None:
             print(f"[{platform.ad}] SİZE BIRAKILDI  {y.yazar}: {y.metin!r}")
             if gonder:
@@ -230,6 +245,7 @@ def tur(platform, ayar, db, gonder, bekle=time.sleep):
             continue
         deneme = (eski[1] if eski else 0) + 1
         # Önce kaydedilir: yarıda kesilirse aynı kişiye iki kez yazılmaz.
+        sira.sakla(db)
         kaydet(db, platform.ad, y, "gonderiliyor", deneme, metin)
         if platform.begen:
             try:
@@ -291,7 +307,7 @@ def main():
         p.error("--surekli en az 1 olmalı")
     ayar = json.loads((KLASOR / "ayarlar.json").read_text(encoding="utf-8-sig"))
     if a.dene:
-        print(karar(Yorum("1", a.dene, "deneme", datetime.now(timezone.utc)), ayar) or "Size bırakılır")
+        print(karar(Yorum("1", a.dene, "deneme", datetime.now(timezone.utc)), ayar, Sira()) or "Size bırakılır")
         return 0
     env_yukle(KLASOR / ".env")
     liste = list(platformlar())
