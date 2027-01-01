@@ -6,14 +6,23 @@
   "uzun_yorum_karakter": 40,
   "uzun_emoji": "👍",
   "kisa_emoji": "🌸",
+  "ek_cumle_karakter": 60,
+  "ek_cumleler": [
+    "Takipte kalın",
+    "Desteklerinizi bekliyorum",
+    "Takipte kalmayı unutmayın",
+    "Desteğiniz benim için çok değerli"
+  ],
   "insana_birak": ["şikayet", "iade", "dolandır", "rezalet", "berbat", "kötü", "avukat", "mahkeme", "bozuk", "gelmedi", "telif", "çalıntı", "intihar", "bot musun", "robot musun", "bot mu", "robot mu", "otomatik"],
   "kurallar": [
     {
       "kelimeler": ["iş birliği", "işbirliği", "sponsorluk", "reklam ver", "fiyat", "ne kadar", "kaç para", "kaç tl"],
+      "ek_cumle": false,
       "yanitlar": ["Merhaba {yazar}, ilginiz için teşekkürler! Ayrıntılar için bana mesaj atabilirsiniz."]
     },
     {
       "kelimeler": ["yeni video ne zaman", "yeni bölüm ne zaman", "devamı ne zaman", "devamı gelecek mi"],
+      "ek_cumle": false,
       "yanitlar": ["Merak ettiğiniz için teşekkürler {yazar}! Yenilikleri kaçırmamak için takipte kalın"]
     },
     {

@@ -67,6 +67,16 @@ class Kurallar(unittest.TestCase):
         self.assertEqual(cevap[0], cevap[n])
         self.assertEqual(cevap[0], bot.karar(yorum("2", "Harika"), AYAR, simdi=899))
 
+    def test_60_karaktere_ek_cumle(self):
+        def k(metin):
+            return bot.karar(yorum(metin=metin), AYAR, simdi=0)
+        self.assertEqual(k("x" * 59), "👍")
+        self.assertEqual(k("x" * 60), "Takipte kalın 👍")
+        self.assertEqual(k("Harika " + "x" * 60),
+                         "Güzel yorumlarınız için teşekkür ederim. Takipte kalın 👍")
+        self.assertNotIn("Takipte kalın", k("İş birliği " + "x" * 60))
+        self.assertIsNone(k("berbat " + "x" * 60))
+
     def test_sikayet_once_gelir(self):
         self.assertIsNone(self.sonuc("Harika! Ürün hâlâ gelmedi, fiyatı da yüksek"))
         self.assertIsNone(self.sonuc("ŞİKAYETÇİYİM"))

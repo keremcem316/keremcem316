@@ -162,16 +162,21 @@ def karar(yorum, ayar, simdi=None):
     """Yanıt metnini döner; yorum size bırakılacaksa None."""
     if any(gecer(k, yorum.metin) for k in ayar["insana_birak"]):
         return None
-    uzun = len(yorum.metin.strip()) >= ayar["uzun_yorum_karakter"]
-    emoji = ayar["uzun_emoji"] if uzun else ayar["kisa_emoji"]
+    uzunluk = len(yorum.metin.strip())
+    # Her zaman diliminde sıradaki cevaba geçer, liste bitince başa döner.
+    dilim = int((time.time() if simdi is None else simdi) // (ayar["cevap_degistirme_dakika"] * 60))
+    parcalar, ek_olur = [], True
     for kural in ayar["kurallar"]:
         if any(gecer(k, yorum.metin) for k in kural["kelimeler"]):
-            secenek = kural["yanitlar"]
-            # Her zaman diliminde sıradaki cevaba geçer, liste bitince başa döner.
-            dilim = (time.time() if simdi is None else simdi) // (ayar["cevap_degistirme_dakika"] * 60)
-            sira = int(dilim) % len(secenek)
-            return secenek[sira].replace("{yazar}", yorum.yazar.lstrip("@")) + " " + emoji
-    return emoji
+            parcalar.append(kural["yanitlar"][dilim % len(kural["yanitlar"])])
+            ek_olur = kural.get("ek_cumle", True)
+            break
+    if ek_olur and uzunluk >= ayar["ek_cumle_karakter"]:
+        if parcalar and parcalar[0][-1] not in ".!?":
+            parcalar[0] += "."
+        parcalar.append(ayar["ek_cumleler"][dilim % len(ayar["ek_cumleler"])])
+    parcalar.append(ayar["uzun_emoji"] if uzunluk >= ayar["uzun_yorum_karakter"] else ayar["kisa_emoji"])
+    return " ".join(parcalar).replace("{yazar}", yorum.yazar.lstrip("@"))
 
 
 def db_ac(yol):
