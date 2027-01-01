@@ -1,5 +1,12 @@
 @echo off
 chcp 65001 >nul
 cd /d "%~dp0"
-if not exist .env copy .env.example .env >nul
-notepad .env
+where py >nul 2>nul
+if errorlevel 1 (
+  echo Python bulunamadi. Acilan sayfadan kurun, sonra bu dosyayi yeniden acin.
+  start https://www.python.org/downloads/
+  pause
+  exit /b 1
+)
+py kurulum.py
+pause

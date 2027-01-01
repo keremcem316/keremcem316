@@ -322,7 +322,7 @@ def main():
     env_yukle(KLASOR / ".env")
     liste = list(platformlar())
     if not liste:
-        print("Hesap bilgisi yok. .env.example dosyasını .env yapıp doldurun.", file=sys.stderr)
+        print("Henüz bağlı hesap yok. Önce 1-ayarla.bat (veya kurulum.py) ile hesapları bağlayın.", file=sys.stderr)
         return 1
     db = db_ac(KLASOR / "yorumlar.db")
     while True:

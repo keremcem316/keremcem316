@@ -23,44 +23,23 @@ platform başına en fazla 20 yanıt verir. Son 25 gönderiye, YouTube'da son 10
 ### 1. Python
 [python.org](https://www.python.org/downloads/) adresinden kurun.
 
-### 2. Facebook ve Instagram
+### 2. Hesapları bağlama
 Instagram hesabı İşletme veya İçerik Üretici türünde ve Facebook Sayfanıza bağlı olmalıdır.
 
-1. [developers.facebook.com](https://developers.facebook.com) → **My Apps → Create App** →
-   **Manage everything on your Page**.
-2. **Customize** bölümünde şu izinleri ekleyin: `pages_show_list`, `pages_read_engagement`,
-   `pages_read_user_content`, `pages_manage_engagement`, `instagram_basic`,
-   `instagram_manage_comments`, `instagram_manage_engagement`.
-3. [Graph API Explorer](https://developers.facebook.com/tools/explorer)'da uygulamanızı seçin, aynı
-   izinleri ekleyin, **Generate Access Token** deyin, Sayfanızı ve Instagram hesabınızı onaylayın.
-4. Anahtarı [Access Token Debugger](https://developers.facebook.com/tools/debug/accesstoken)'a
-   yapıştırıp **Extend Access Token** ile uzatın.
-5. Uzatılmış anahtarı Explorer'a yapıştırıp şu sorguyu gönderin:
-   `me/accounts?fields=name,id,access_token,instagram_business_account`
-6. `1-ayarla.bat` dosyasını açın ve doldurun:
-   - `FB_PAGE_ID`: Sayfanın `id` değeri
-   - `FB_PAGE_TOKEN` **ve** `IG_ACCESS_TOKEN`: `access_token` (ikisine de aynısı)
-   - `IG_USER_ID`: `instagram_business_account` içindeki `id`
+`1-ayarla.bat` dosyasını açın ve menüden seçin:
 
-### 3. YouTube
-1. [console.cloud.google.com](https://console.cloud.google.com)'da proje açın, **YouTube Data API v3**'ü etkinleştirin.
-2. **Google Auth Platform**'da uygulama bilgilerini girin, **External** seçin. **Audience** sayfasında
-   **Publish app** deyin; "Testing" durumunda anahtar 7 günde geçersiz olur.
-3. **Clients → Create client → Web application**. Authorized redirect URI:
-   `https://developers.google.com/oauthplayground`
-4. Verilen bilgileri `YT_CLIENT_ID` ve `YT_CLIENT_SECRET` satırlarına yazın.
-5. [OAuth Playground](https://developers.google.com/oauthplayground)'da dişliden **Use your own OAuth
-   credentials**'ı işaretleyip aynı bilgileri girin. Soldaki kutuya
-   `https://www.googleapis.com/auth/youtube.force-ssl` yazıp **Authorize APIs** deyin, kanalınızı seçin.
-6. **Exchange authorization code for tokens** deyin, **Refresh token**'ı `YT_REFRESH_TOKEN` satırına yazın.
-7. [youtube.com/account_advanced](https://www.youtube.com/account_advanced) sayfasındaki `UC...` kimliğini
-   `YT_CHANNEL_ID` satırına yazın.
+- **1** Facebook ve Instagram'ı bağlar. Gereken sayfaları açar; sizden App ID, App secret ve
+  Graph API Explorer anahtarını ister. Kimlikleri ve kalıcı anahtarı kendisi bulur.
+- **2** YouTube'u bağlar. Sizden Client ID ve Client secret ister ("Desktop app" türünde).
+- **3** Her hesaba bağlanıp neyin tamam, neyin eksik olduğunu söyler. Hiçbir şey paylaşmaz.
 
-### 4. Çalıştırma
+Facebook veya Instagram yorumları görünmüyorsa Meta uygulamanız geliştirme modunda olabilir; yayına alın.
+
+### 3. Çalıştırma
 
 | Dosya | Ne yapar? |
 |---|---|
-| `1-ayarla.bat` | Hesap bilgilerini yazacağınız `.env` dosyasını açar |
+| `1-ayarla.bat` | Hesapları adım adım bağlar, eksikleri söyler |
 | `2-dene.bat` | Ne yazacağını gösterir, hiçbir şey paylaşmaz |
 | `3-yanitla.bat` | Yorumları bir kez gerçekten yanıtlar |
 | `4-surekli.bat` | Her 10 dakikada bir yanıtlar; pencere açık kaldıkça çalışır |
@@ -80,5 +59,5 @@ Boş bıraktığınız platform atlanır. `.env` dosyasını kimseyle paylaşmay
 
 Kelimeler baştan eşleşir: `fiyat`, "fiyatı" yazımını da bulur. Tam kelime için sonuna `=` koyun: `sa=`.
 
-Mac/Linux'ta: `cp .env.example .env`, sonra `python3 bot.py` (`--gonder`, `--surekli 10`).
+Mac/Linux'ta: `python3 kurulum.py`, sonra `python3 bot.py` (`--gonder`, `--surekli 10`).
 Tek bir yorumu sınamak için: `py bot.py --dene "Harika"`. Testler: `py -m unittest`.
