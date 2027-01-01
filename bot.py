@@ -158,6 +158,13 @@ def gecer(kelime, metin):
     return re.search(kalip + (r"\b" if tam else ""), sade(metin)) is not None
 
 
+def ek_saatinde(tarih, ayar):
+    """Yorumun yazıldığı saat ek cümle aralığında mı? İki uç da dahildir."""
+    yerel = tarih.astimezone(timezone(timedelta(hours=ayar["utc_farki_saat"])))
+    bas, son = ayar["ek_cumle_saatleri"]
+    return bas <= yerel.strftime("%H:%M") <= son
+
+
 def karar(yorum, ayar, simdi=None):
     """Yanıt metnini döner; yorum size bırakılacaksa None."""
     if any(gecer(k, yorum.metin) for k in ayar["insana_birak"]):
@@ -171,7 +178,7 @@ def karar(yorum, ayar, simdi=None):
             parcalar.append(kural["yanitlar"][dilim % len(kural["yanitlar"])])
             ek_olur = kural.get("ek_cumle", True)
             break
-    if ek_olur and uzunluk < ayar["ek_cumle_karakter"]:
+    if ek_olur and uzunluk < ayar["ek_cumle_karakter"] and ek_saatinde(yorum.tarih, ayar):
         if parcalar and parcalar[0][-1] not in ".!?":
             parcalar[0] += "."
         parcalar.append(ayar["ek_cumleler"][dilim % len(ayar["ek_cumleler"])])

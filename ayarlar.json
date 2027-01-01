@@ -7,13 +7,15 @@
   "uzun_emoji": "👍",
   "kisa_emoji": "🌸",
   "ek_cumle_karakter": 60,
+  "ek_cumle_saatleri": ["18:00", "20:45"],
+  "utc_farki_saat": 3,
   "ek_cumleler": [
     "Takipte kalın",
     "Desteklerinizi bekliyorum",
     "Takipte kalmayı unutmayın",
     "Yeni videolarda görüşmek üzere"
   ],
-  "insana_birak": ["şikayet", "iade", "dolandır", "rezalet", "berbat", "kötü", "avukat", "mahkeme", "bozuk", "gelmedi", "telif", "çalıntı", "intihar", "bot musun", "robot musun", "bot mu", "robot mu", "otomatik"],
+  "insana_birak": ["şikayet", "iade", "dolandır", "rezalet", "berbat", "kötü", "avukat", "mahkeme", "bozuk", "gelmedi", "telif", "çalıntı", "intihar", "bot musun", "robot musun", "bot mu", "robot mu", "otomatik", "çok reklam", "sıkıcı", "beğenmedim"],
   "kurallar": [
     {
       "kelimeler": ["iş birliği", "işbirliği", "sponsorluk", "reklam ver", "fiyat", "ne kadar", "kaç para", "kaç tl"],
@@ -23,7 +25,7 @@
     {
       "kelimeler": ["yeni video ne zaman", "yeni bölüm ne zaman", "devamı ne zaman", "devamı gelecek mi"],
       "ek_cumle": false,
-      "yanitlar": ["Merak ettiğiniz için teşekkürler {yazar}! Yenilikleri kaçırmamak için takipte kalın"]
+      "yanitlar": ["Merak ettiğiniz için teşekkürler {yazar}! Kaçırmamak için bildirimleri açabilirsiniz"]
     },
     {
       "kelimeler": ["abone oldum", "takip ettim", "takipteyim"],

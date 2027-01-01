@@ -68,9 +68,21 @@ class Kurallar(unittest.TestCase):
         self.assertEqual(cevap[0], cevap[n])
         self.assertEqual(cevap[0], bot.karar(yorum("2", uzun), AYAR, simdi=899))
 
+    def test_ek_cumle_saati(self):
+        def k(saat, dakika, metin="a"):  # Türkiye saati
+            t = datetime(2027, 1, 1, saat - 3, dakika, 30, tzinfo=timezone.utc)
+            return bot.karar(yorum(metin=metin, tarih=t), AYAR, simdi=0)
+        for s in [(18, 0), (19, 30), (20, 45)]:
+            self.assertEqual(k(*s), "Takipte kalın 🌸", s)
+        for s in [(10, 0), (17, 59), (20, 46), (23, 0)]:
+            self.assertEqual(k(*s), "🌸", s)
+        self.assertEqual(k(10, 0, "Harika"), "Güzel yorumlarınız için teşekkür ederim 🌸")
+
     def test_60_karakterin_altina_ek_cumle(self):
+        aksam = datetime(2027, 1, 1, 16, 0, tzinfo=timezone.utc)  # Türkiye 19:00
+
         def k(metin):
-            return bot.karar(yorum(metin=metin), AYAR, simdi=0)
+            return bot.karar(yorum(metin=metin, tarih=aksam), AYAR, simdi=0)
         self.assertEqual(k("x" * 59), "Takipte kalın 👍")
         self.assertEqual(k("x" * 60), "👍")
         self.assertEqual(k("Harika"), "Güzel yorumlarınız için teşekkür ederim. Takipte kalın 🌸")
@@ -80,7 +92,8 @@ class Kurallar(unittest.TestCase):
 
     def test_sikayet_once_gelir(self):
         self.assertIsNone(self.sonuc("Harika! Ürün hâlâ gelmedi, fiyatı da yüksek"))
-        self.assertIsNone(self.sonuc("ŞİKAYETÇİYİM"))
+        for m in ["ŞİKAYETÇİYİM", "Çok reklam var", "ÇOK SIKICI", "Hiç beğenmedim"]:
+            self.assertIsNone(self.sonuc(m), m)
 
 
 class Tur(unittest.TestCase):
