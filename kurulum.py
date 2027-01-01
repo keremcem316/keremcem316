@@ -11,9 +11,12 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 import bot
 
 ENV = bot.KLASOR / ".env"
-IZINLER = ["pages_show_list", "pages_read_engagement", "pages_read_user_content",
-           "pages_manage_engagement", "instagram_basic", "instagram_manage_comments",
-           "instagram_manage_engagement"]
+FB_IZIN = ["pages_show_list", "pages_read_engagement", "pages_read_user_content", "pages_manage_engagement"]
+IG_IZIN = ["instagram_basic", "instagram_manage_comments"]
+IG_BEGENI = "instagram_manage_engagement"
+ISLETME = "business_management"  # Yalnızca işletme portföyündeki Sayfalar için.
+IZINLER = [*FB_IZIN, *IG_IZIN, IG_BEGENI, ISLETME]
+SAYFA_ALANLARI = "name,id,access_token,instagram_business_account{id,username}"
 BAGLANTI_SURESI = 3
 YT_IZIN = "https://www.googleapis.com/auth/youtube.force-ssl"
 
@@ -63,19 +66,37 @@ def sec(baslik, liste, ad):
             return liste[int(no) - 1]
 
 
+def onaylanan_sayfalar(meta, uygulama, sifre):
+    """İşletme portföyündeki Sayfalar listede çıkmayabilir; onay penceresinde seçilenleri tek tek okur."""
+    bilgi = bot.istek(f"{meta.kok}/debug_token", token=f"{uygulama}|{sifre}",
+                      params={"input_token": meta.token})["data"]
+    kimlikler = {k for g in bilgi.get("granular_scopes", [])
+                 if g["scope"] in FB_IZIN for k in g.get("target_ids", [])}
+    sayfalar = []
+    for k in sorted(kimlikler):
+        try:
+            sayfalar.append(meta.al(k, fields=SAYFA_ALANLARI))
+        except urllib.error.HTTPError as e:
+            print(f"  {k} numaralı Sayfa okunamadı: {bot.hata_metni(e)}")
+    return [s for s in sayfalar if "access_token" in s]
+
+
 def meta_bagla(uygulama, sifre, anahtar):
-    """Kısa ömürlü anahtardan kalıcı Sayfa anahtarını ve kimlikleri bulur."""
+    """Kısa ömürlü anahtardan kalıcı Sayfa anahtarını ve kimlikleri bulur.
+
+    (ayarlar, Sayfa adı, Instagram adı, uyarılar) döner. Instagram eksikse yalnızca Facebook bağlanır.
+    """
     meta = bot.Meta("me", anahtar)
     meta.token = bot.istek(f"{meta.kok}/oauth/access_token", params={
         "grant_type": "fb_exchange_token", "client_id": uygulama,
         "client_secret": sifre, "fb_exchange_token": anahtar})["access_token"]
     verilen = {i["permission"] for i in meta.al("me/permissions")["data"] if i["status"] == "granted"}
-    eksik = [i for i in IZINLER if i not in verilen]
+    eksik = [i for i in FB_IZIN if i not in verilen]
     if eksik:
         raise Eksik("Anahtarda şu izinler yok:\n    " + "\n    ".join(eksik)
                     + "\n  Graph API Explorer'da bunları ekleyip anahtarı yeniden oluşturun.")
-    sayfalar = list(meta.hepsi("me/accounts", limit=100,
-                               fields="name,id,access_token,instagram_business_account{id,username}"))
+    sayfalar = (list(meta.hepsi("me/accounts", limit=100, fields=SAYFA_ALANLARI))
+                or onaylanan_sayfalar(meta, uygulama, sifre))
     if not sayfalar:
         raise Eksik("Hiç Facebook Sayfası bulunamadı.\n"
                     "  - Anahtarı oluştururken açılan pencerede Sayfanızı işaretleyin.\n"
@@ -83,20 +104,36 @@ def meta_bagla(uygulama, sifre, anahtar):
                     "  - Sayfa bir işletme portföyündeyse 'business_management' iznini de ekleyin.")
     sayfa = sec("Hangi Sayfa?", sayfalar, lambda s: s["name"])
     degerler = {"FB_PAGE_ID": sayfa["id"], "FB_PAGE_TOKEN": sayfa["access_token"]}
-    ig = sayfa.get("instagram_business_account")
-    if ig:
-        degerler |= {"IG_USER_ID": ig["id"], "IG_ACCESS_TOKEN": sayfa["access_token"]}
-    return degerler, sayfa["name"], ig and ig.get("username", ig["id"])
+    ig, uyarilar = sayfa.get("instagram_business_account"), []
+    ig_eksik = [i for i in IG_IZIN if i not in verilen]
+    if ig_eksik:
+        uyarilar.append("EKSİK  Instagram: anahtarda şu izinler yok: " + ", ".join(ig_eksik)
+                        + "\n         İzinleri ekleyip bu adımı tekrarlayın.")
+        return degerler, sayfa["name"], None, uyarilar
+    if not ig:
+        uyarilar.append("EKSİK  Instagram: bu Sayfaya bağlı hesap yok.\n"
+                        "         Instagram > Profili düzenle > Sayfa kısmından bağlayıp bu adımı tekrarlayın.")
+        return degerler, sayfa["name"], None, uyarilar
+    if IG_BEGENI not in verilen:
+        uyarilar.append(f"NOT    Instagram: {IG_BEGENI} izni yok; robot yanıtlar ama beğenemez.")
+    degerler |= {"IG_USER_ID": ig["id"], "IG_ACCESS_TOKEN": sayfa["access_token"]}
+    return degerler, sayfa["name"], ig.get("username", ig["id"]), uyarilar
 
 
 def meta_kur():
     print("\n--- FACEBOOK VE INSTAGRAM ---")
     print("\nAdım 1/3: Meta uygulaması")
     ac("https://developers.facebook.com/apps")
-    print("  a) Create App deyin, 'Manage everything on your Page' seçin.")
-    print("  b) Bu kullanım alanında Customize deyip şu izinleri ekleyin:")
-    for i in IZINLER:
-        print(f"       {i}")
+    print("  a) Create App deyin. Ad ve e-posta yazıp Next deyin.")
+    print("  b) Şu iki kullanım alanını işaretleyin (biri soluksa diğeriyle devam edin):")
+    print("       Manage everything on your Page")
+    print("       Manage messaging and content on Instagram")
+    print("  c) Business sorusunda 'I don't want to connect a business portfolio yet' seçilebilir.")
+    print("  d) Go to dashboard deyin, Use cases > Customize kısmında şu izinlere Add deyin:")
+    print("     Facebook:  " + "\n                ".join(FB_IZIN))
+    print("     Instagram: " + "\n                ".join([*IG_IZIN, IG_BEGENI]))
+    print("     Instagram'da 'API setup with Facebook login' seçeneğini kullanın.")
+    print("  Instagram izinlerini bulamazsanız geçin; önce yalnızca Facebook bağlanır.")
     bekle("  (Uygulamanız hazırsa bu adımı geçin.)")
     print("\nAdım 2/3: Uygulama bilgileri (App settings > Basic)")
     uygulama = sor("App ID")
@@ -104,16 +141,16 @@ def meta_kur():
     print("\nAdım 3/3: Anahtar")
     ac("https://developers.facebook.com/tools/explorer")
     print("  a) Meta App kutusunda kendi uygulamanızı seçin.")
-    print("  b) Permissions kısmına yukarıdaki izinlerin hepsini ekleyin.")
+    print("  b) Permissions kısmına yukarıdaki izinleri ekleyin.")
+    print(f"     Sayfanız bir işletme portföyündeyse {ISLETME} iznini de ekleyin.")
     print("  c) Generate Access Token deyin, Sayfanızı ve Instagram hesabınızı işaretleyin.")
-    degerler, sayfa, ig = meta_bagla(uygulama, sifre, sor("Access Token kutusundaki yazıyı yapıştırın"))
+    degerler, sayfa, ig, uyarilar = meta_bagla(uygulama, sifre, sor("Access Token kutusundaki yazıyı yapıştırın"))
     env_yaz(degerler)
     print(f"\n  TAMAM  Facebook: {sayfa}")
     if ig:
         print(f"  TAMAM  Instagram: {ig}")
-    else:
-        print("  EKSİK  Instagram: bu Sayfaya bağlı hesap yok.\n"
-              "         Instagram > Profili düzenle > Sayfa kısmından bağlayıp bu adımı tekrarlayın.")
+    for u in uyarilar:
+        print(f"  {u}")
 
 
 def kod_bekle(sunucu, durum, sure=300):
