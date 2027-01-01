@@ -171,7 +171,7 @@ def karar(yorum, ayar, simdi=None):
             parcalar.append(kural["yanitlar"][dilim % len(kural["yanitlar"])])
             ek_olur = kural.get("ek_cumle", True)
             break
-    if ek_olur and uzunluk >= ayar["ek_cumle_karakter"]:
+    if ek_olur and uzunluk < ayar["ek_cumle_karakter"]:
         if parcalar and parcalar[0][-1] not in ".!?":
             parcalar[0] += "."
         parcalar.append(ayar["ek_cumleler"][dilim % len(ayar["ek_cumleler"])])

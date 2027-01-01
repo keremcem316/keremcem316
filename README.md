@@ -18,8 +18,8 @@ python3 bot.py --gonder --surekli 10        # her 10 dakikada bir
 - `insana_birak` kelimelerini içeren yorumları (şikayet, iade vb.) beğenmez ve yanıtlamaz, size gösterir.
 - Diğer yorumları önce beğenir, sonra yanıtlar. YouTube API'si yorum beğenmeye izin vermediği için orada yalnızca yanıt verir.
 - Bir kuralın `yanitlar` listesinde her 15 dakikada bir sıradaki cevaba geçer (`cevap_degistirme_dakika`).
-- 60 karakter ve üstü yorumlara `ek_cumleler` listesinden bir cümle ekler (`ek_cumle_karakter`). Bir kuralda istemiyorsanız o kurala `"ek_cumle": false` yazın.
-- Yanıtın sonuna uzun yorumlarda 👍, kısa yorumlarda 🌸 koyar (sınır: `uzun_yorum_karakter`). Hiçbir kurala uymayan yoruma yalnızca emoji yazar.
+- 60 karakterden kısa yorumlara `ek_cumleler` listesinden bir cümle ekler (`ek_cumle_karakter`). Bir kuralda istemiyorsanız o kurala `"ek_cumle": false` yazın.
+- Yanıtın sonuna uzun yorumlarda 👍, kısa yorumlarda 🌸 koyar (sınır: `uzun_yorum_karakter`). Hiçbir kurala uymayan 60 karakter ve üstü yoruma yalnızca emoji yazar.
 - Kendi yorumlarınızı, zaten yanıtladıklarınızı ve 24 saatten eski yorumları atlar.
 - Her turda platform başına en fazla 20 yanıt verir.
 - Son 25 gönderiye (YouTube'da son 100 yoruma) bakar.
