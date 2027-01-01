@@ -4,6 +4,7 @@ Varsayılan mod denemedir: hiçbir şey paylaşmaz, ne yazacağını gösterir.
 Gerçekten yanıtlamak için: python3 bot.py --gonder
 """
 import argparse
+import http.client
 import json
 import os
 import re
@@ -43,10 +44,13 @@ def istek(url, *, token=None, params=None, form=None, govde=None):
     elif govde is not None:
         veri = json.dumps(govde).encode()
         basliklar["Content-Type"] = "application/json"
-    with urllib.request.urlopen(
-        urllib.request.Request(url, data=veri, headers=basliklar), timeout=30
-    ) as yanit:
-        return json.load(yanit)
+    try:
+        with urllib.request.urlopen(
+            urllib.request.Request(url, data=veri, headers=basliklar), timeout=30
+        ) as yanit:
+            return json.load(yanit)
+    except http.client.HTTPException as e:  # Yarım kalan yanıt, sürekli modu durdurmasın.
+        raise OSError(f"bağlantı koptu: {e!r}") from e
 
 
 def tarih_oku(metin):
@@ -254,7 +258,7 @@ def hata_metni(e):
 
 def env_yukle(yol):
     if yol.exists():
-        for satir in yol.read_text(encoding="utf-8").splitlines():
+        for satir in yol.read_text(encoding="utf-8-sig").splitlines():
             if "=" in satir and not satir.lstrip().startswith("#"):
                 ad, deger = satir.split("=", 1)
                 os.environ.setdefault(ad.strip(), deger.strip())
@@ -276,6 +280,8 @@ def platformlar():
 
 
 def main():
+    for akis in (sys.stdout, sys.stderr):
+        akis.reconfigure(errors="replace")  # Emoji gösteremeyen pencerede durmasın.
     p = argparse.ArgumentParser(description="Sosyal medya yorum yanıtlayıcı")
     p.add_argument("--gonder", action="store_true", help="yanıtları gerçekten paylaş")
     p.add_argument("--surekli", type=int, metavar="DAKIKA", help="bu aralıkla tekrarla")
@@ -283,7 +289,7 @@ def main():
     a = p.parse_args()
     if a.surekli is not None and a.surekli < 1:
         p.error("--surekli en az 1 olmalı")
-    ayar = json.loads((KLASOR / "ayarlar.json").read_text(encoding="utf-8"))
+    ayar = json.loads((KLASOR / "ayarlar.json").read_text(encoding="utf-8-sig"))
     if a.dene:
         print(karar(Yorum("1", a.dene, "deneme", datetime.now(timezone.utc)), ayar) or "Size bırakılır")
         return 0

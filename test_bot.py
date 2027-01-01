@@ -1,8 +1,12 @@
+import http.client
 import io
 import json
+import os
+import tempfile
 import unittest
 import urllib.error
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from unittest import mock
 
 import bot
@@ -163,6 +167,19 @@ class Tur(unittest.TestCase):
             p = Sahte(yorum(), hata=hata)
             self.tur(p); self.tur(p)
             self.assertEqual(len(p.giden), 1)
+
+
+class Altyapi(unittest.TestCase):
+    def test_kopan_baglanti(self):
+        with mock.patch("urllib.request.urlopen", side_effect=http.client.IncompleteRead(b"")):
+            self.assertRaises(OSError, bot.istek, "https://x")
+
+    def test_not_defteri_env(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {}, clear=True):
+            yol = Path(d) / ".env"
+            yol.write_bytes("\ufeffFB_PAGE_ID=9\r\n# not\r\nFB_PAGE_TOKEN= a=b \r\n".encode())
+            bot.env_yukle(yol)
+            self.assertEqual(dict(os.environ), {"FB_PAGE_ID": "9", "FB_PAGE_TOKEN": "a=b"})
 
 
 class Platformlar(unittest.TestCase):
